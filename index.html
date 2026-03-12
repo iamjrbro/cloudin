@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cloud Runner</title>
+
+<style>
+
+body{
+margin:0;
+background:#87CEEB;
+font-family:Arial;
+overflow:hidden;
+}
+
+canvas{
+display:block;
+margin:auto;
+background:linear-gradient(#87CEEB,#bde0ff);
+}
+
+#ui{
+position:absolute;
+top:10px;
+left:50%;
+transform:translateX(-50%);
+font-size:22px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="ui">
+Score: <span id="score">0</span>
+</div>
+
+<canvas id="game" width="900" height="400"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+
+let score = 0
+let gameOver = false
+
+const gravity = 0.8
+
+const girl = {
+x:120,
+y:300,
+width:40,
+height:60,
+vy:0,
+jumpPower:-15,
+ground:300
+}
+
+let clouds = []
+
+function spawnCloud(){
+
+clouds.push({
+x:canvas.width,
+y:320,
+width:50,
+height:40,
+speed:6
+})
+
+}
+
+setInterval(spawnCloud,1800)
+
+function drawGirl(){
+
+ctx.fillStyle="#ff69b4"
+ctx.fillRect(girl.x,girl.y,girl.width,girl.height)
+
+ctx.fillStyle="black"
+ctx.fillRect(girl.x+10,girl.y-10,20,10)
+
+}
+
+function drawCloud(x,y){
+
+ctx.fillStyle="white"
+
+ctx.beginPath()
+ctx.arc(x,y,15,0,Math.PI*2)
+ctx.arc(x+20,y,18,0,Math.PI*2)
+ctx.arc(x+35,y,15,0,Math.PI*2)
+
+ctx.fill()
+
+}
+
+function update(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+girl.vy += gravity
+girl.y += girl.vy
+
+if(girl.y > girl.ground){
+
+girl.y = girl.ground
+girl.vy = 0
+
+}
+
+drawGirl()
+
+for(let i=0;i<clouds.length;i++){
+
+let c = clouds[i]
+
+c.x -= c.speed
+
+drawCloud(c.x,c.y)
+
+if(
+girl.x < c.x + c.width &&
+girl.x + girl.width > c.x &&
+girl.y < c.y + c.height &&
+girl.y + girl.height > c.y
+){
+
+gameOver = true
+
+}
+
+if(c.x < -50){
+
+clouds.splice(i,1)
+score++
+document.getElementById("score").innerText = score
+
+}
+
+}
+
+if(gameOver){
+
+ctx.fillStyle="black"
+ctx.font="50px Arial"
+ctx.fillText("GAME OVER",320,200)
+
+ctx.font="20px Arial"
+ctx.fillText("Pressione F5 para jogar novamente",310,240)
+
+return
+
+}
+
+requestAnimationFrame(update)
+
+}
+
+document.addEventListener("keydown", e=>{
+
+if(e.code === "Space" && girl.y === girl.ground){
+
+girl.vy = girl.jumpPower
+
+}
+
+})
+
+update()
+
+</script>
+
+</body>
+</html>

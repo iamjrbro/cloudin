@@ -5,10 +5,10 @@
 
 const canvas = document.getElementById('game');
 const ctx    = canvas.getContext('2d');
-a
+
 // ── CONSTANTS ────────────────────────────────────────────────
 const W          = 900;
-const H          = 380;a
+const H          = 380;
 const GROUND     = H - 60;
 const GRAVITY    = 0.6;
 const JUMP_POWER = -14;
